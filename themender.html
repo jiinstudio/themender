@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Space+Mono:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{font-family:'Inter',system-ui,sans-serif;background:#efe6d6;color:#5c5142;overflow-x:hidden;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:6px;background:#e6dbc4;outline:none;margin:0;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#c0635a;border:3px solid #fcf8f1;box-shadow:0 2px 5px rgba(90,70,40,.28);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#c0635a;border:3px solid #fcf8f1;box-shadow:0 2px 5px rgba(90,70,40,.28);cursor:pointer;}
+  .stbtn:hover{transform:translateY(-1px);}
+  .actbtn:hover{background:#f1e9da !important;}
+  .swatch:hover{transform:scale(1.12);}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(125% 120% at 50% -10%, #f8f1e6 0%, #f1e8d8 58%, #ebe1ce 100%);">
+
+  <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px clamp(20px,4vw,48px) 8px;">
+    <div style="display:flex;flex-direction:column;gap:3px;">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#b1a288;">DIGITAL EMBROIDERY CORNER</div>
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:500;font-size:clamp(36px,5.6vw,60px);line-height:.92;color:#534839;letter-spacing:-.01em;">the mender<span style="color: rgb(192, 99, 90);">.</span></h1>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;color:#b1a288;max-width:240px;text-align:right;line-height:1.55;">a slow studio for laying thread by hand</div>
+  </header>
+
+  <main style="flex:1;display:flex;flex-wrap:wrap;gap:clamp(20px,3vw,40px);align-items:stretch;justify-content:center;padding:14px clamp(20px,4vw,48px) 40px;">
+
+    <!-- HOOP -->
+    <section style="flex:1 1 380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-width:280px;">
+      <div style="position:relative;width:min(64vmin,560px);aspect-ratio:1;">
+        <div style="position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 54px; height: 34px; border-radius: 7px; z-index: 3; background: linear-gradient(180deg,#cdd0d4,#9095 55%,#73787e); box-shadow: inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 4px rgba(0,0,0,.3),0 5px 10px rgba(60,45,25,.3); display: none"></div>
+        <div style="position: absolute; top: 13px; left: 50%; transform: translateX(-50%); width: 10px; height: 20px; border-radius: 3px; z-index: 2; background: linear-gradient(180deg,#b2b6bb,#787c82); box-shadow: 0 2px 4px rgba(0,0,0,.28); display: none"></div>
+        <canvas ref="{{ canvasRef }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" style="display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none"></canvas>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#b1a288;display:flex;align-items:center;gap:10px;">
+        <span style="width:5px;height:5px;border-radius:50%;background:#c0635a;display:inline-block;"></span>
+        drag to lay thread &nbsp;·&nbsp; tap for a single stitch
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <aside style="flex:0 1 350px;min-width:280px;display:flex;flex-direction:column;gap:18px;background:#fcf8f1;border:1px solid rgba(150,120,80,.16);border-radius:18px;padding:22px;box-shadow:0 18px 44px rgba(110,80,40,.12),inset 0 1px 0 rgba(255,255,255,.7);align-self:flex-start;">
+
+      <!-- STITCH -->
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b1a288;">Stitch</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+          <sc-for list="{{ stitches }}" as="st" hint-placeholder-count="6">
+            <button class="stbtn" onClick="{{ st.onSelect }}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 3px 7px;border-radius:11px;border:1px solid rgba(150,120,80,.18);background:#fbf6ec;cursor:pointer;transition:transform .12s ease;">
+              <canvas ref="{{ st.ref }}" style="width:100%;height:46px;display:block;"></canvas>
+              <span style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:#7c6f58;">{{ st.name }}</span>
+              <sc-if value="{{ st.selected }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;inset:-1px;border-radius:11px;border:2px solid #c0635a;pointer-events:none;box-shadow:0 0 0 3px rgba(192,99,90,.13);"></span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="height:1px;background:rgba(150,120,80,.14);"></div>
+
+      <!-- FLOSS COLOR -->
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b1a288;">Floss</div>
+          <label style="display:flex;align-items:center;gap:7px;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7c6f58;cursor:pointer;">
+            custom
+            <span style="position:relative;width:24px;height:24px;border-radius:50%;overflow:hidden;border:2px solid #fbf6ec;box-shadow:0 1px 3px rgba(0,0,0,.2);">
+              <span style="position:absolute;inset:0;background:{{ color }};"></span>
+              <input type="color" value="{{ color }}" onInput="{{ onCustom }}" style="position:absolute;inset:-6px;width:140%;height:140%;border:none;padding:0;background:none;cursor:pointer;">
+            </span>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;">
+          <sc-for list="{{ palette }}" as="sw" hint-placeholder-count="12">
+            <button class="swatch" onClick="{{ sw.onPick }}" title="{{ sw.color }}" style="position:relative;width:27px;height:27px;border-radius:50%;border:2px solid #fbf6ec;background:{{ sw.color }};cursor:pointer;transition:transform .12s ease;box-shadow:0 1px 3px rgba(90,65,35,.22),inset 1px 1px 2px rgba(255,255,255,.45);">
+              <sc-if value="{{ sw.selected }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;inset:-4px;border-radius:50%;border:2px solid #534839;pointer-events:none;"></span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="height:1px;background:rgba(150,120,80,.14);"></div>
+
+      <!-- STRANDS -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <div style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b1a288;">Strands</div>
+          <div style="font-family:'Space Mono',monospace;font-size:13px;color:#c0635a;font-weight:700;">{{ strands }}<span style="color:#c3b69c;font-weight:400;">/6</span></div>
+        </div>
+        <input type="range" min="1" max="6" step="1" value="{{ strands }}" onInput="{{ onStrands }}">
+      </div>
+
+      <div style="height:1px;background:rgba(150,120,80,.14);"></div>
+
+      <!-- FABRIC -->
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b1a288;">Fabric</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+          <sc-for list="{{ fabrics }}" as="fb" hint-placeholder-count="3">
+            <button class="stbtn" onClick="{{ fb.onSelect }}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 4px;border-radius:11px;border:1px solid rgba(150,120,80,.18);background:#fbf6ec;cursor:pointer;transition:transform .12s ease;">
+              <span style="width:100%;height:30px;border-radius:7px;background:{{ fb.swatch }};box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),inset 0 2px 5px rgba(0,0,0,.12);"></span>
+              <span style="font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#7c6f58;">{{ fb.name }}</span>
+              <sc-if value="{{ fb.selected }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;inset:-1px;border-radius:11px;border:2px solid #c0635a;pointer-events:none;box-shadow:0 0 0 3px rgba(192,99,90,.13);"></span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="height:1px;background:rgba(150,120,80,.14);"></div>
+
+      <!-- ACTIONS -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <button class="actbtn" onClick="{{ onUndo }}" style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6c604b;padding:11px;border-radius:10px;border:1px solid rgba(150,120,80,.2);background:#fbf6ec;cursor:pointer;transition:background .12s ease;">Undo</button>
+          <button class="actbtn" onClick="{{ onClear }}" style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6c604b;padding:11px;border-radius:10px;border:1px solid rgba(150,120,80,.2);background:#fbf6ec;cursor:pointer;transition:background .12s ease;">Clear</button>
+        </div>
+        <button onClick="{{ onSave }}" style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fcf8f1;padding:13px;border-radius:10px;border:none;background:#c0635a;cursor:pointer;box-shadow:0 5px 14px rgba(192,99,90,.28);transition:transform .12s ease;">SAVE IMAGE</button>
+      </div>
+
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { stitch:'back', color:'#d49a9a', strands:4, fabric:'linen', sound:true };
+
+  STITCHES = [
+    {id:'back',name:'Back'},{id:'cross',name:'Cross'},{id:'herring',name:'Herringbone'},
+    {id:'blanket',name:'Blanket'},{id:'daisy',name:'Lazy Daisy'},{id:'feather',name:'Feather'}
+  ];
+  PALETTE = ['#d49a9a','#d9a285','#e3c489','#c9d49a','#a9c6a4','#93c2bb','#9fbcd6','#aab0db','#c3a7cf','#d8c6a8','#f0e8d8','#8d8f97'];
+  FABRICS = [
+    {id:'linen',name:'Linen',swatch:'#e6dcc6'},
+    {id:'denim',name:'Denim',swatch:'#7e99b1'},
+    {id:'cotton',name:'Cotton',swatch:'#f4f0e8'}
+  ];
+
+  canvasRef = React.createRef();
+  thumbEls = {};
+  thumbCb = {};
+
+  // ---------- lifecycle ----------
+  componentDidMount(){
+    const c = this.canvasRef.current;
+    this.ctx = c.getContext('2d');
+    this.base = document.createElement('canvas');
+    this.bctx = this.base.getContext('2d');
+    this.strokes = [];
+    this.current = null;
+    this.lastSound = 0;
+    this.distSince = 0;
+    this.sizeCanvas();
+    this.ro = new ResizeObserver(()=>this.sizeCanvas());
+    this.ro.observe(c);
+    this.drawThumbs();
+  }
+  componentDidUpdate(prev){
+    if(prev.fabric !== this.state.fabric){ this.rebuildBase(); this.render(); }
+    if(prev.color !== this.state.color || prev.strands !== this.state.strands || prev.stitch !== this.state.stitch){ this.drawThumbs(); }
+  }
+  componentWillUnmount(){ if(this.ro) this.ro.disconnect(); }
+
+  // ---------- color helpers ----------
+  hexToRgb(h){ h=(h||'#000').replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); const n=parseInt(h,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+  shade(hex,amt){ const {r,g,b}=this.hexToRgb(hex); const t=amt<0?0:255; const k=Math.min(1,Math.abs(amt)); const m=c=>Math.round(c+(t-c)*k); return 'rgb('+m(r)+','+m(g)+','+m(b)+')'; }
+  clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  threadW(st){ return 1.3 + st*0.62; }
+
+  // ---------- sizing ----------
+  sizeCanvas(){
+    const c = this.canvasRef.current; if(!c) return;
+    const rect = c.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    const w = Math.max(40, rect.width);
+    this.dpr = dpr; this.size = w;
+    this.Ro = w/2 - 1;
+    this.Ri = this.Ro - w*0.082;
+    c.width = Math.round(w*dpr); c.height = Math.round(w*dpr);
+    this.base.width = c.width; this.base.height = c.height;
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.bctx.setTransform(dpr,0,0,dpr,0,0);
+    this.rebuildBase();
+    this.render();
+  }
+  fabricClip(ctx){ const s=this.size; ctx.beginPath(); ctx.arc(s/2,s/2,this.Ri-2,0,Math.PI*2); ctx.clip(); }
+
+  // ---------- fabric ----------
+  drawFabric(ctx){
+    const s=this.size, cx=s/2, cy=s/2, Ri=this.Ri, f=this.state.fabric;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Ri,0,Math.PI*2); ctx.clip();
+    let base = f==='linen' ? '#e6dcc6' : f==='denim' ? '#7e99b1' : '#f5f1e9';
+    ctx.fillStyle=base; ctx.fillRect(0,0,s,s);
+    if(f==='denim'){
+      ctx.strokeStyle='rgba(255,255,255,0.045)'; ctx.lineWidth=1.2;
+      for(let d=-s;d<s*2;d+=6){ ctx.beginPath(); ctx.moveTo(d,0); ctx.lineTo(d+s,s); ctx.stroke(); }
+      ctx.strokeStyle='rgba(30,45,65,0.06)'; ctx.lineWidth=1;
+      for(let d=-s;d<s*2;d+=6){ ctx.beginPath(); ctx.moveTo(d+3,0); ctx.lineTo(d+3+s,s); ctx.stroke(); }
+    } else {
+      const lite = f==='cotton' ? 'rgba(255,255,255,0.10)' : 'rgba(255,252,244,0.11)';
+      const dark = f==='cotton' ? 'rgba(175,162,138,0.045)' : 'rgba(150,122,78,0.05)';
+      const step=6;
+      for(let x=0;x<s;x+=step){ ctx.fillStyle=lite; ctx.fillRect(x,0,1.3,s); ctx.fillStyle=dark; ctx.fillRect(x+3,0,1.3,s); }
+      for(let y=0;y<s;y+=step){ ctx.fillStyle=(Math.floor(y/step)%2===0)?lite:dark; ctx.globalAlpha=0.55; ctx.fillRect(0,y,s,1.4); ctx.globalAlpha=1; }
+      if(f==='linen'){ for(let i=0;i<s*0.9;i++){ ctx.fillStyle=Math.random()>.5?'rgba(150,122,78,0.05)':'rgba(255,250,238,0.06)'; ctx.fillRect(Math.random()*s,Math.random()*s,Math.random()*3+1,1.1); } }
+    }
+    // gentle seating vignette
+    const g=ctx.createRadialGradient(cx,cy,Ri*0.55,cx,cy,Ri);
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, f==='denim'?'rgba(20,35,55,0.16)':'rgba(70,50,25,0.12)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
+    // soft top-left daylight
+    const lg=ctx.createRadialGradient(cx-Ri*0.4,cy-Ri*0.42,0,cx-Ri*0.4,cy-Ri*0.42,Ri*1.3);
+    lg.addColorStop(0,'rgba(255,252,242,0.16)'); lg.addColorStop(1,'rgba(255,252,242,0)');
+    ctx.fillStyle=lg; ctx.fillRect(0,0,s,s);
+    ctx.restore();
+  }
+
+  fabricDark(){ const f=this.state.fabric; return f==='denim'?'rgba(20,30,48,0.42)':'rgba(70,48,22,0.38)'; }
+
+  // ---------- wooden hoop ----------
+  woodTone(r){ const a=0.52+0.2*Math.sin(r*0.20)+0.13*Math.sin(r*0.53+1.7)+0.08*Math.sin(r*1.07+3.1)+0.05*Math.sin(r*2.2+0.4); return this.clamp(a,0,1); }
+  woodCol(t){ const d={r:107,g:68,b:32}, l={r:219,g:184,b:136}; const m=(a,b)=>Math.round(a+(b-a)*t); return 'rgb('+m(d.r,l.r)+','+m(d.g,l.g)+','+m(d.b,l.b)+')'; }
+  drawWood(ctx){
+    const s=this.size, cx=s/2, cy=s/2, Ro=this.Ro, Ri=this.Ri;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,Ro,0,Math.PI*2); ctx.arc(cx,cy,Ri,0,Math.PI*2,true); ctx.clip('evenodd');
+    for(let r=Ri-1;r<=Ro+1;r+=1){ ctx.strokeStyle=this.woodCol(this.woodTone(r)); ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke(); }
+    ctx.lineWidth=1.3;
+    for(const rr of [0.16,0.4,0.66,0.86]){ const r=Ri+(Ro-Ri)*rr; ctx.strokeStyle='rgba(72,46,20,0.26)'; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke(); }
+    // tangential grain flecks
+    ctx.lineWidth=1; ctx.strokeStyle='rgba(60,38,16,0.16)';
+    for(let i=0;i<140;i++){ const a=Math.random()*Math.PI*2; const r=Ri+Math.random()*(Ro-Ri); const al=(Math.random()*0.16+0.05); ctx.beginPath(); ctx.arc(cx,cy,r,a,a+al); ctx.stroke(); }
+    // top-left sheen / bottom-right shade
+    const lg=ctx.createRadialGradient(cx-Ro*0.5,cy-Ro*0.55,0,cx,cy,Ro*1.25);
+    lg.addColorStop(0,'rgba(255,242,214,0.32)'); lg.addColorStop(0.5,'rgba(255,242,214,0)'); lg.addColorStop(1,'rgba(58,36,15,0.26)');
+    ctx.fillStyle=lg; ctx.fillRect(0,0,s,s);
+    // overlap seams (two-ring hoop)
+    ctx.strokeStyle='rgba(55,34,14,0.30)'; ctx.lineWidth=1.6;
+    for(const ang of [Math.PI*0.5, -Math.PI*0.5]){ ctx.beginPath(); ctx.moveTo(cx+Math.cos(ang)*Ri,cy+Math.sin(ang)*Ri); ctx.lineTo(cx+Math.cos(ang)*Ro,cy+Math.sin(ang)*Ro); ctx.stroke(); }
+    ctx.restore();
+    // bevels
+    ctx.save();
+    ctx.strokeStyle='rgba(45,28,11,0.5)'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(cx,cy,Ri+0.5,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(255,236,202,0.28)'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.arc(cx,cy,Ri+3,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(38,24,9,0.42)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy,Ro-1,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(255,238,206,0.22)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,Ro-3,-2.4,-0.6); ctx.stroke();
+    ctx.restore();
+    // inner shadow cast onto fabric
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,Ri-1,0,Math.PI*2); ctx.clip();
+    const ig=ctx.createRadialGradient(cx,cy,Ri-15,cx,cy,Ri);
+    ig.addColorStop(0,'rgba(45,30,14,0)'); ig.addColorStop(1,'rgba(45,30,14,0.3)');
+    ctx.fillStyle=ig; ctx.fillRect(0,0,s,s);
+    ctx.restore();
+  }
+
+  // ---------- core floss segment ----------
+  floss(ctx, ax,ay,bx,by, w, color, strands, opt){
+    opt=opt||{};
+    const dx=bx-ax, dy=by-ay; const len=Math.hypot(dx,dy)||0.0001;
+    const ux=dx/len, uy=dy/len; const px=-uy, py=ux; const hw=w/2;
+    const mx=(ax+bx)/2, my=(ay+by)/2;
+    if(opt.shadow!==false){
+      ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.shadowColor='rgba(45,30,15,0.30)'; ctx.shadowBlur=Math.max(2,w*0.5); ctx.shadowOffsetX=1.2; ctx.shadowOffsetY=2.2;
+      ctx.strokeStyle=this.shade(color,-0.38); ctx.lineWidth=w;
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+      ctx.restore();
+    }
+    const L={x:-0.58,y:-0.81}; const dot=this.clamp(px*L.x+py*L.y,-1,1); const p=this.clamp(0.5+0.3*dot,0.12,0.88);
+    const g=ctx.createLinearGradient(mx-px*hw,my-py*hw, mx+px*hw,my+py*hw);
+    let stops=[[0,this.shade(color,-0.46)],[p-0.34,this.shade(color,-0.06)],[p,this.shade(color,0.4)],[p+0.30,this.shade(color,-0.1)],[1,this.shade(color,-0.5)]];
+    stops.sort((a,b)=>a[0]-b[0]); let last=-1;
+    for(const st of stops){ let pos=this.clamp(st[0],0,1); if(pos<=last) pos=Math.min(1,last+0.001); last=pos; g.addColorStop(pos,st[1]); }
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=g; ctx.lineWidth=w;
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); ctx.restore();
+    if(strands>1 && w>4){
+      ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(35,22,10,0.18)'; ctx.lineWidth=Math.max(0.6,w*0.055);
+      for(let i=1;i<strands;i++){ const o=((i/strands)-0.5)*w*0.82; ctx.beginPath(); ctx.moveTo(ax+px*o,ay+py*o); ctx.lineTo(bx+px*o,by+py*o); ctx.stroke(); }
+      ctx.restore();
+    }
+    if(opt.ticks!==false && len>w*0.6){
+      ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(35,22,10,0.14)'; ctx.lineWidth=Math.max(0.5,w*0.06);
+      const n=Math.max(1,Math.floor(len/(w*0.7)));
+      for(let i=0;i<n;i++){ const t=(i+0.5)/n; const cx=ax+dx*t, cy=ay+dy*t;
+        const a1x=cx-ux*w*0.3+px*hw*0.8, a1y=cy-uy*w*0.3+py*hw*0.8;
+        const a2x=cx+ux*w*0.3-px*hw*0.8, a2y=cy+uy*w*0.3-py*hw*0.8;
+        ctx.beginPath(); ctx.moveTo(a1x,a1y); ctx.lineTo(a2x,a2y); ctx.stroke(); }
+      ctx.restore();
+    }
+    if(opt.sheen!==false){
+      const off=(p-0.5)*w*0.85;
+      ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(255,251,242,0.42)'; ctx.lineWidth=Math.max(0.8,w*0.14);
+      ctx.beginPath(); ctx.moveTo(ax+px*off,ay+py*off); ctx.lineTo(bx+px*off,by+py*off); ctx.stroke(); ctx.restore();
+    }
+  }
+
+  needleHole(ctx,x,y,r){
+    const g=ctx.createRadialGradient(x-r*0.2,y-r*0.2,0,x,y,r);
+    g.addColorStop(0,this.fabricDark()); g.addColorStop(0.6,'rgba(0,0,0,0.12)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+
+  // ---------- resampling ----------
+  resample(points, step){
+    if(!points.length) return [];
+    if(points.length===1) return [{x:points[0].x,y:points[0].y,tx:0,ty:-1}];
+    const res=[{x:points[0].x,y:points[0].y}]; let distAcc=0;
+    for(let i=1;i<points.length;i++){
+      let a={x:points[i-1].x,y:points[i-1].y}, b=points[i];
+      let segLen=Math.hypot(b.x-a.x,b.y-a.y);
+      while(distAcc+segLen>=step && segLen>0.0001){
+        const t=(step-distAcc)/segLen; const nx=a.x+(b.x-a.x)*t, ny=a.y+(b.y-a.y)*t;
+        res.push({x:nx,y:ny}); a={x:nx,y:ny}; segLen=Math.hypot(b.x-a.x,b.y-a.y); distAcc=0;
+      }
+      distAcc+=segLen;
+    }
+    const last=points[points.length-1];
+    if(Math.hypot(last.x-res[res.length-1].x,last.y-res[res.length-1].y)>step*0.45) res.push({x:last.x,y:last.y});
+    for(let i=0;i<res.length;i++){
+      const a=res[Math.max(0,i-1)], b=res[Math.min(res.length-1,i+1)];
+      let tx=b.x-a.x, ty=b.y-a.y; const l=Math.hypot(tx,ty)||1; res[i].tx=tx/l; res[i].ty=ty/l;
+    }
+    if(res.length===1){ res[0].tx=0; res[0].ty=-1; }
+    return res;
+  }
+
+  // ---------- stitch renderers ----------
+  drawStroke(ctx, s){
+    const w = s.w || this.threadW(s.strands);
+    const steps={back:w*2.5,cross:w*1.7,herring:w*1.4,blanket:w*1.5,daisy:w*2.2,feather:w*1.9};
+    let samples=this.resample(s.points, steps[s.stitch]||w*2);
+    if(samples.length===1){ const a=samples[0]; const d=(steps[s.stitch]||w*2); samples=[a,{x:a.x+a.tx*d,y:a.y+a.ty*d,tx:a.tx,ty:a.ty}]; }
+    const c=s.color, st=s.strands;
+    if(s.stitch==='back') this.drawBack(ctx,samples,w,c,st);
+    else if(s.stitch==='cross') this.drawCross(ctx,samples,w,c,st);
+    else if(s.stitch==='herring') this.drawHerring(ctx,samples,w,c,st);
+    else if(s.stitch==='blanket') this.drawBlanket(ctx,samples,w,c,st);
+    else if(s.stitch==='daisy') this.drawDaisy(ctx,samples,w,c,st);
+    else if(s.stitch==='feather') this.drawFeather(ctx,samples,w,c,st);
+  }
+
+  drawBack(ctx,sm,w,c,st){
+    for(let i=0;i<sm.length-1;i++){
+      const a=sm[i], b=sm[i+1]; const gx=(b.x-a.x)*0.1, gy=(b.y-a.y)*0.1;
+      this.floss(ctx,a.x+gx,a.y+gy,b.x-gx,b.y-gy,w,c,st,{});
+    }
+    for(let i=0;i<sm.length;i++) this.needleHole(ctx,sm[i].x,sm[i].y,w*0.4);
+  }
+
+  drawCross(ctx,sm,w,c,st){
+    const arm=w*0.92, lw=w*0.62;
+    for(let i=0;i<sm.length;i++){
+      const s=sm[i]; const tx=s.tx,ty=s.ty,nx=-s.ty,ny=s.tx;
+      const d1x=(tx+nx)*0.7071, d1y=(ty+ny)*0.7071, d2x=(tx-nx)*0.7071, d2y=(ty-ny)*0.7071;
+      this.floss(ctx,s.x-d1x*arm,s.y-d1y*arm,s.x+d1x*arm,s.y+d1y*arm,lw,c,Math.min(st,3),{ticks:false});
+      this.floss(ctx,s.x-d2x*arm,s.y-d2y*arm,s.x+d2x*arm,s.y+d2y*arm,lw,c,Math.min(st,3),{ticks:false});
+      this.needleHole(ctx,s.x+d1x*arm,s.y+d1y*arm,w*0.22); this.needleHole(ctx,s.x-d1x*arm,s.y-d1y*arm,w*0.22);
+    }
+  }
+
+  drawHerring(ctx,sm,w,c,st){
+    const amp=w*1.25, lw=w*0.58;
+    const top=sm.map(s=>({x:s.x-s.ty*amp,y:s.y+s.tx*amp}));
+    const bot=sm.map(s=>({x:s.x+s.ty*amp,y:s.y-s.tx*amp}));
+    for(let i=0;i<sm.length-1;i++){
+      this.floss(ctx,bot[i].x,bot[i].y,top[i+1].x,top[i+1].y,lw,c,Math.min(st,3),{ticks:false,shadow:i%2===0});
+      this.floss(ctx,top[i].x,top[i].y,bot[i+1].x,bot[i+1].y,lw,c,Math.min(st,3),{ticks:false,shadow:i%2===0});
+    }
+    for(let i=0;i<sm.length;i++){ this.needleHole(ctx,top[i].x,top[i].y,w*0.2); this.needleHole(ctx,bot[i].x,bot[i].y,w*0.2); }
+  }
+
+  drawBlanket(ctx,sm,w,c,st){
+    const legLen=w*1.9, lw=w*0.66;
+    // legs to one side
+    for(let i=0;i<sm.length;i++){ const s=sm[i]; const nx=-s.ty,ny=s.tx; const tipx=s.x+nx*legLen,tipy=s.y+ny*legLen; this.floss(ctx,s.x,s.y,tipx,tipy,lw,c,Math.min(st,3),{ticks:false,shadow:false}); }
+    // spine along path
+    for(let i=0;i<sm.length-1;i++) this.floss(ctx,sm[i].x,sm[i].y,sm[i+1].x,sm[i+1].y,lw,c,Math.min(st,3),{ticks:false});
+    for(let i=0;i<sm.length;i++){ const s=sm[i]; const nx=-s.ty,ny=s.tx; this.needleHole(ctx,s.x,s.y,w*0.26); this.needleHole(ctx,s.x+nx*legLen,s.y+ny*legLen,w*0.2); }
+  }
+
+  drawDaisy(ctx,sm,w,c,st){
+    const petLen=w*2.0, pw=w*0.95, seg=8, lw=w*0.5;
+    for(let i=0;i<sm.length;i++){
+      const s=sm[i]; const side=i%2===0?1:-1; const nx=-s.ty*side, ny=s.tx*side; const tx=s.tx, ty=s.ty;
+      const Bx=s.x, By=s.y, Tx=s.x+nx*petLen, Ty=s.y+ny*petLen;
+      const pts=[];
+      for(let k=0;k<=seg;k++){ const t=k/seg; const off=Math.sin(t*Math.PI)*pw*0.5; pts.push({x:Bx+(Tx-Bx)*t+tx*off, y:By+(Ty-By)*t+ty*off}); }
+      for(let k=seg;k>=0;k--){ const t=k/seg; const off=Math.sin(t*Math.PI)*pw*0.5; pts.push({x:Bx+(Tx-Bx)*t-tx*off, y:By+(Ty-By)*t-ty*off}); }
+      for(let k=0;k<pts.length-1;k++) this.floss(ctx,pts[k].x,pts[k].y,pts[k+1].x,pts[k+1].y,lw,c,Math.min(st,2),{ticks:false,shadow:false});
+      // tack at tip
+      this.floss(ctx,Tx,Ty,Tx+nx*w*0.55,Ty+ny*w*0.55,lw,c,Math.min(st,2),{ticks:false,shadow:false});
+      this.needleHole(ctx,Bx,By,w*0.26);
+    }
+  }
+
+  drawFeather(ctx,sm,w,c,st){
+    const amp=w*1.6;
+    const zp=sm.map((s,i)=>{ const nx=-s.ty,ny=s.tx; const side=i%2===0?1:-1; return {x:s.x+nx*side*amp,y:s.y+ny*side*amp,bx:s.x,by:s.y}; });
+    for(let i=0;i<zp.length-1;i++) this.floss(ctx,zp[i].x,zp[i].y,zp[i+1].x,zp[i+1].y,w*0.78,c,Math.min(st,3),{ticks:false});
+    for(let i=0;i<zp.length;i++){ this.floss(ctx,zp[i].x,zp[i].y,zp[i].bx,zp[i].by,w*0.56,c,Math.min(st,2),{shadow:false,ticks:false,sheen:false}); this.needleHole(ctx,zp[i].bx,zp[i].by,w*0.28); }
+  }
+
+  // ---------- compositing ----------
+  rebuildBase(){
+    const ctx=this.bctx, s=this.size; ctx.clearRect(0,0,s,s);
+    this.drawFabric(ctx);
+    ctx.save(); this.fabricClip(ctx);
+    for(const stk of this.strokes) this.drawStroke(ctx, stk);
+    ctx.restore();
+    this.drawWood(ctx);
+  }
+  render(){
+    const ctx=this.ctx; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,this.canvasRef.current.width,this.canvasRef.current.height);
+    ctx.drawImage(this.base,0,0); ctx.restore();
+    if(this.current){ ctx.save(); this.fabricClip(ctx); this.drawStroke(ctx,this.current); ctx.restore(); }
+  }
+
+  // ---------- pointer ----------
+  localPt(e){ const r=this.canvasRef.current.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  inHoop(p){ const s=this.size; return Math.hypot(p.x-s/2,p.y-s/2)<=this.Ri-2; }
+
+  onDown = (e)=>{
+    e.preventDefault();
+    try{ this.canvasRef.current.setPointerCapture(e.pointerId); }catch(_){}
+    const p=this.localPt(e);
+    this.current={points:[p], stitch:this.state.stitch, color:this.state.color, strands:this.state.strands};
+    this.distSince=0; this.moved=false;
+    this.render();
+  };
+  onMove = (e)=>{
+    if(!this.current) return;
+    const p=this.localPt(e); const pts=this.current.points; const last=pts[pts.length-1];
+    const d=Math.hypot(p.x-last.x,p.y-last.y);
+    if(d<1.2) return;
+    pts.push(p); this.moved=true; this.distSince+=d;
+    this.render();
+  };
+  onUp = (e)=>{
+    if(!this.current) return;
+    try{ this.canvasRef.current.releasePointerCapture(e.pointerId); }catch(_){}
+    const anyIn=this.current.points.some(p=>this.inHoop(p));
+    if(anyIn){ this.strokes.push(this.current); this.rebuildBase(); }
+    this.current=null; this.render();
+  };
+
+  // ---------- sound (slow, soft, meditative) ----------
+  ensureAudio(){ if(!this.audio){ try{ this.audio=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ this.audio=null; } } if(this.audio&&this.audio.state==='suspended') this.audio.resume(); return this.audio; }
+  playSwoosh(){
+    if(!this.state.sound) return;
+    const now=performance.now(); if(now-this.lastSound<420) return; this.lastSound=now;
+    const ac=this.ensureAudio(); if(!ac) return;
+    const t=ac.currentTime; const dur=0.8;
+    const len=Math.floor(ac.sampleRate*dur); const buf=ac.createBuffer(1,len,ac.sampleRate); const dat=buf.getChannelData(0);
+    for(let i=0;i<len;i++){ const x=i/len; const onset=Math.min(1,x/0.18); const env=onset*Math.pow(1-x,2.2); dat[i]=(Math.random()*2-1)*env; }
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;
+    lp.frequency.setValueAtTime(820,t); lp.frequency.exponentialRampToValueAtTime(180,t+dur);
+    const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.052,t+0.14); g.gain.exponentialRampToValueAtTime(0.0006,t+dur);
+    src.connect(lp); lp.connect(g); g.connect(ac.destination); src.start(t); src.stop(t+dur+0.02);
+  }
+
+  // ---------- thumbnails ----------
+  drawThumbs(){
+    for(const def of this.STITCHES){
+      const el=this.thumbEls[def.id]; if(!el) continue;
+      const rect=el.getBoundingClientRect(); const dpr=Math.min(window.devicePixelRatio||1,2.5);
+      const w=Math.max(40,rect.width||110), h=Math.max(30,rect.height||46);
+      el.width=Math.round(w*dpr); el.height=Math.round(h*dpr);
+      const ctx=el.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      const pts=[]; const x0=12, x1=w-12;
+      for(let x=x0;x<=x1;x+=3){ const u=(x-x0)/(x1-x0); pts.push({x, y:h/2 - Math.sin(u*Math.PI*1.5)*(h*0.17)}); }
+      const sz=this.size; this.size=w;
+      this.drawStroke(ctx, {points:pts, stitch:def.id, color:this.state.color, strands:2, w:3.4});
+      this.size=sz;
+    }
+  }
+
+  // ---------- actions ----------
+  onStrands = (e)=> this.setState({strands:parseInt(e.target.value,10)});
+  onCustom = (e)=> this.setState({color:e.target.value});
+  onUndo = ()=>{ if(this.strokes.length){ this.strokes.pop(); this.rebuildBase(); this.render(); } };
+  onClear = ()=>{ this.strokes=[]; this.rebuildBase(); this.render(); };
+  onToggleSound = ()=>{ const on=!this.state.sound; this.setState({sound:on}); if(on) this.ensureAudio(); };
+  onSave = ()=>{
+    const dpr=this.dpr; const out=document.createElement('canvas'); out.width=this.base.width; out.height=this.base.height;
+    const o=out.getContext('2d'); o.fillStyle='#f1e8d8'; o.fillRect(0,0,out.width,out.height); o.drawImage(this.base,0,0);
+    out.toBlob((b)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='skein-sampler.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+  };
+
+  renderVals(){
+    const stitches=this.STITCHES.map(s=>{
+      if(!this.thumbCb[s.id]) this.thumbCb[s.id]=(el)=>{ if(el){ this.thumbEls[s.id]=el; if(this.ctx) this.drawThumbs(); } };
+      return {id:s.id,name:s.name,selected:this.state.stitch===s.id,ref:this.thumbCb[s.id],onSelect:()=>this.setState({stitch:s.id})};
+    });
+    const palette=this.PALETTE.map(col=>({color:col,selected:this.state.color.toLowerCase()===col.toLowerCase(),onPick:()=>this.setState({color:col})}));
+    const fabrics=this.FABRICS.map(f=>({id:f.id,name:f.name,swatch:f.swatch,selected:this.state.fabric===f.id,onSelect:()=>this.setState({fabric:f.id})}));
+    return {
+      stitches, palette, fabrics,
+      color:this.state.color, strands:this.state.strands, sound:this.state.sound,
+      soundLabel:this.state.sound?'on':'off',
+      soundDot:this.state.sound?'#c0635a':'#c3b69c',
+      soundGlow:this.state.sound?'rgba(192,99,90,0.55)':'transparent',
+      canvasRef:this.canvasRef,
+      onDown:this.onDown, onMove:this.onMove, onUp:this.onUp,
+      onStrands:this.onStrands, onCustom:this.onCustom,
+      onUndo:this.onUndo, onClear:this.onClear, onSave:this.onSave, onToggleSound:this.onToggleSound
+    };
+  }
+}
+</script>
+</body>
+</html>
